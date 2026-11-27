@@ -56,12 +56,12 @@ class RateLimitingTest extends TestCase
         $params = ['email' => $user->email, 'password' => 'mauvais', 'new_password' => 'un-nouveau-mot-de-passe'];
 
         for ($attempt = 1; $attempt <= 4; $attempt++) {
-            $this->postJson('/api/v1/change-password', $params)->assertStatus(401);
+            $this->postJson('/api/v1/change-password', $params)->assertStatus(422);
         }
         $this->postJson('/api/v1/change-password', [...$params, 'password' => 'a-very-long-password'])->assertOk();
 
         for ($attempt = 1; $attempt <= 5; $attempt++) {
-            $this->postJson('/api/v1/change-password', $params)->assertStatus(401);
+            $this->postJson('/api/v1/change-password', $params)->assertStatus(422);
         }
         $this->postJson('/api/v1/change-password', $params)->assertStatus(429);
     }
@@ -80,7 +80,7 @@ class RateLimitingTest extends TestCase
             $this->withServerVariables(['REMOTE_ADDR' => "10.0.0.{$attempt}"])
                 ->withHeaders($headers)
                 ->postJson('/api/v1/2fa/totp/enable', ['password' => 'mauvais'])
-                ->assertStatus(401);
+                ->assertStatus(422);
         }
 
         $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.99'])

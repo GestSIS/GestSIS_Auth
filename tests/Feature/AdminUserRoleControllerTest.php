@@ -38,7 +38,7 @@ class AdminUserRoleControllerTest extends TestCase
             'role_id' => $role->id,
         ]);
 
-        $response->assertStatus(401);
+        $response->assertStatus(403);
         $this->assertDatabaseMissing('user_roles', ['user_id' => $user->id, 'role_id' => $role->id]);
     }
 

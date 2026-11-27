@@ -73,7 +73,7 @@ class TwoFactorStepUpAuthenticationTest extends TestCase
             'password' => 'wrong-password',
         ]);
 
-        $response->assertStatus(401);
+        $response->assertStatus(422);
         $this->assertNull($this->totpSecretOf($user));
     }
 
@@ -107,7 +107,7 @@ class TwoFactorStepUpAuthenticationTest extends TestCase
         $this->withHeaders($this->authHeaders($user))->postJson('/api/v1/2fa/totp/enable')
             ->assertStatus(422);
         $this->withHeaders($this->authHeaders($user))->postJson('/api/v1/2fa/totp/enable', ['password' => 'wrong-password'])
-            ->assertStatus(401);
+            ->assertStatus(422);
         $this->assertNull($this->totpSecretOf($user));
 
         $this->withHeaders($this->authHeaders($user))->postJson('/api/v1/2fa/totp/enable', ['password' => 'a-very-long-password'])
@@ -235,7 +235,7 @@ class TwoFactorStepUpAuthenticationTest extends TestCase
             $this->withHeaders($this->authHeaders($user))->postJson('/api/v1/2fa/totp/disable', [
                 'password' => 'wrong-password',
                 'code' => '000000',
-            ])->assertStatus(401);
+            ])->assertStatus(422);
         }
 
         $this->withHeaders($this->authHeaders($user))->postJson('/api/v1/2fa/totp/recovery-codes', [

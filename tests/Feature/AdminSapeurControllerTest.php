@@ -49,7 +49,7 @@ class AdminSapeurControllerTest extends TestCase
             'Authorization' => 'Bearer ' . $token,
         ])->deleteJson("/api/v1/admin/sapeurs/{$link->id}");
 
-        $response->assertStatus(401);
+        $response->assertStatus(403);
         $this->assertDatabaseHas('sapeurs', ['id' => $link->id]);
     }
 

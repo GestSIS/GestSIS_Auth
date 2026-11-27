@@ -55,7 +55,7 @@ class AdminTwoFactorControllerTest extends TestCase
         $response = $this->withHeaders(['Authorization' => 'Bearer ' . $token])
             ->putJson('/api/v1/admin/2fa/policy', ['enforcedAt' => now()->addDay()->toIso8601String()]);
 
-        $response->assertStatus(401);
+        $response->assertStatus(403);
     }
 
     // Exemptions
@@ -191,6 +191,6 @@ class AdminTwoFactorControllerTest extends TestCase
         $response = $this->withHeaders(['Authorization' => 'Bearer ' . $token])
             ->getJson('/api/v1/admin/2fa/stats');
 
-        $response->assertStatus(401);
+        $response->assertStatus(403);
     }
 }

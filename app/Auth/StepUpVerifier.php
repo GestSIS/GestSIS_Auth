@@ -40,7 +40,7 @@ class StepUpVerifier
         }
 
         if (!Hash::check($request->input('password'), $user->password)) {
-            throw new TwoFactorException('Mot de passe incorrect', 401);
+            throw new TwoFactorException('Mot de passe incorrect', 422);
         }
 
         if ($this->twoFactor->totp()->isActiveFor($user)) {

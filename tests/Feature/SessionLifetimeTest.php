@@ -144,9 +144,9 @@ class SessionLifetimeTest extends TestCase
         $headers = ['Authorization' => 'Bearer ' . TokenTools::createAccessToken($user, [], [], [], sessionId: 'session')];
 
         $this->withHeaders($headers)->putJson("/api/v1/admin/users/{$user->id}/session-policy", ['max_days' => 90])
-            ->assertStatus(401);
+            ->assertStatus(403);
         $this->withHeaders($headers)->deleteJson("/api/v1/admin/users/{$user->id}/sessions")
-            ->assertStatus(401);
+            ->assertStatus(403);
         $this->assertNull($user->fresh()->session_max_days);
     }
 

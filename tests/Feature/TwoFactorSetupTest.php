@@ -112,7 +112,7 @@ class TwoFactorSetupTest extends TestCase
             'code' => $this->totpCode($secret),
         ]);
 
-        $response->assertStatus(401);
+        $response->assertStatus(422);
         $this->assertTrue($this->hasConfirmedTotp($user));
     }
 

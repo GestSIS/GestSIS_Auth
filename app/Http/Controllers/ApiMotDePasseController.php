@@ -177,7 +177,7 @@ class ApiMotDePasseController extends Controller
 
         $blockedSuffix = Domaine::where('code', 'sis')->value('test_account_domain_suffix');
         if ($blockedSuffix !== null && str_ends_with(strtolower($data[$this->username()]), $blockedSuffix)) {
-            return response()->json(['message' => 'Modification de mot de passe refusée'], 401);
+            return response()->json(['message' => 'Modification de mot de passe refusée'], 403);
         }
 
         if ($this->attemptLogin($request)) {
@@ -205,7 +205,7 @@ class ApiMotDePasseController extends Controller
             'ip' => $request->ip(),
         ]);
 
-        return response()->json(['message' => 'Identifiants invalides'], 401);
+        return response()->json(['message' => 'Identifiants invalides'], 422);
     }
 
     /**

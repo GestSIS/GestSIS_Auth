@@ -111,7 +111,7 @@ class AuthErrorResponseFormatTest extends TestCase
             'new_password' => 'un-nouveau-mot-de-passe',
         ]);
 
-        $response->assertStatus(401);
+        $response->assertStatus(422);
         $response->assertJsonPath('message', 'Identifiants invalides');
     }
 }

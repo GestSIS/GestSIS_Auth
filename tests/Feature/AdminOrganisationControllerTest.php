@@ -138,6 +138,6 @@ class AdminOrganisationControllerTest extends TestCase
 
         $this->withHeaders(['Authorization' => "Bearer $token"])
             ->getJson('/api/v1/admin/organisations')
-            ->assertStatus(401);
+            ->assertStatus(403);
     }
 }

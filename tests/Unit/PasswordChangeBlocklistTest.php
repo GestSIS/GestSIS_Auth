@@ -23,6 +23,6 @@ class PasswordChangeBlocklistTest extends TestCase
             'new_password' => 'un-nouveau-mot-de-passe',
         ]);
 
-        $response->assertStatus(401);
+        $response->assertStatus(403);
     }
 }

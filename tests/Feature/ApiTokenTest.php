@@ -660,7 +660,7 @@ class ApiTokenTest extends TestCase
         ];
 
         $this->withHeaders($headers)->postJson('/api/v1/api-tokens', $params)->assertStatus(422);
-        $this->withHeaders($headers)->postJson('/api/v1/api-tokens', [...$params, 'password' => 'wrong-password'])->assertStatus(401);
+        $this->withHeaders($headers)->postJson('/api/v1/api-tokens', [...$params, 'password' => 'wrong-password'])->assertStatus(422);
         $this->assertDatabaseMissing('api_tokens', ['user_id' => $user->id, 'name' => 'Nouveau']);
     }
 

@@ -186,7 +186,7 @@ class WebauthnAccessControlTest extends TestCase
                 'password' => 'wrong-password',
             ]);
 
-        $response->assertStatus(401);
+        $response->assertStatus(422);
         $this->assertDatabaseHas('two_factor_methods', ['id' => $credential->id]);
     }
 
