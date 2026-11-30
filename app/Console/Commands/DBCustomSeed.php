@@ -43,67 +43,65 @@ class DBCustomSeed extends Command
     {
         printf("Seed Permissions\n");
         $permissions = [
-            ['id' => 22, 'tri' => 50, 'nom' => 'Effectif', 'description' => 'Affichage de l\'effectif', 'api_key' => 'effectif.tout'],
+            ['id' => 22, 'tri' => 50, 'nom' => 'Effectif', 'description' => 'Consulter l\'effectif et le trombinoscope', 'api_key' => 'effectif.tout'],
 
-            ['id' => 1, 'tri' => 100, 'nom' => 'Sapeur lecture', 'description' => 'Affichage des informations sapeurs', 'api_key' => 'sapeur.lecture'],
-            ['id' => 2, 'tri' => 110, 'nom' => 'Sapeur modification', 'description' => 'Modification des informations sapeurs', 'api_key' => 'sapeur.modification'],
-            ['id' => 12, 'tri' => 120, 'nom' => 'Config pour sapeur', 'description' => 'Configuration pour module sapeur', 'api_key' => 'sapeur.config'],
+            ['id' => 1, 'tri' => 100, 'nom' => 'Sapeur lecture', 'description' => 'Consulter les fiches des sapeurs', 'api_key' => 'sapeur.lecture'],
+            ['id' => 2, 'tri' => 110, 'nom' => 'Sapeur modification', 'description' => 'Créer et modifier les fiches des sapeurs', 'api_key' => 'sapeur.modification'],
+            ['id' => 12, 'tri' => 120, 'nom' => 'Config pour sapeur', 'description' => 'Paramétrer grades, fonctions et cours', 'api_key' => 'sapeur.config'],
 
-            ['id' => 23, 'tri' => 200, 'nom' => 'Intervention lecture', 'description' => 'Affichage des interventions', 'api_key' => 'intervention.lecture'],
-            ['id' => 4, 'tri' => 210, 'nom' => 'Intervention saisie', 'description' => 'Saisie des interventions', 'api_key' => 'intervention.modification'],
-            ['id' => 5, 'tri' => 220, 'nom' => 'Intervention validation', 'description' => 'Validation des interventions après saisie', 'api_key' => 'intervention.validation'],
-            ['id' => 15, 'tri' => 230, 'nom' => 'Config pour intervention', 'description' => 'Configuration pour module intervention', 'api_key' => 'intervention.config'],
+            ['id' => 23, 'tri' => 200, 'nom' => 'Intervention lecture', 'description' => 'Consulter les interventions', 'api_key' => 'intervention.lecture'],
+            ['id' => 4, 'tri' => 210, 'nom' => 'Intervention saisie', 'description' => 'Saisir les interventions', 'api_key' => 'intervention.modification'],
+            ['id' => 5, 'tri' => 220, 'nom' => 'Intervention validation', 'description' => 'Valider les interventions saisies', 'api_key' => 'intervention.validation'],
+            ['id' => 15, 'tri' => 230, 'nom' => 'Config pour intervention', 'description' => 'Paramétrer véhicules, missions et types', 'api_key' => 'intervention.config'],
 
-            ['id' => 6, 'tri' => 300, 'nom' => 'Exercice modification', 'description' => 'Saisie des exercices', 'api_key' => 'exercice.modification'],
-            ['id' => 21, 'tri' => 310, 'nom' => 'Exercice lecture', 'description' => 'Affichage des exercices', 'api_key' => 'exercice.lecture'],
-            ['id' => 7, 'tri' => 320, 'nom' => 'Exercice saisie des présences', 'description' => 'Saisie des présences pour exercice', 'api_key' => 'exercice.presence'],
-            ['id' => 8, 'tri' => 330, 'nom' => 'Exercice validation', 'description' => 'Validation des exercices', 'api_key' => 'exercice.validation'],
-            ['id' => 14, 'tri' => 340, 'nom' => 'Config pour exercice', 'description' => 'Configuration pour module exercice', 'api_key' => 'exercice.config'],
+            ['id' => 6, 'tri' => 300, 'nom' => 'Exercice modification', 'description' => 'Créer et modifier les exercices et les séances', 'api_key' => 'exercice.modification'],
+            ['id' => 21, 'tri' => 310, 'nom' => 'Exercice lecture', 'description' => 'Consulter les exercices et les séances', 'api_key' => 'exercice.lecture'],
+            ['id' => 7, 'tri' => 320, 'nom' => 'Exercice saisie des présences', 'description' => 'Saisir les présences aux exercices', 'api_key' => 'exercice.presence'],
+            ['id' => 8, 'tri' => 330, 'nom' => 'Exercice validation', 'description' => 'Valider les exercices et leurs présences', 'api_key' => 'exercice.validation'],
+            ['id' => 14, 'tri' => 340, 'nom' => 'Config pour exercice', 'description' => 'Paramétrer catégories et excuses', 'api_key' => 'exercice.config'],
 
-            ['id' => 32, 'tri' => 400, 'nom' => 'Fiche travail lecture', 'description' => 'Configuration des fiches de travail', 'api_key' => 'fiche_travail.lecture'],
-            ['id' => 33, 'tri' => 410, 'nom' => 'Fiche travail personnelle', 'description' => 'Saisie de fiches de travail personnelles', 'api_key' => 'fiche_travail.saisie_perso'],
-            ['id' => 34, 'tri' => 420, 'nom' => 'Fiche travail commune', 'description' => 'Saisie de fiches de travail communes', 'api_key' => 'fiche_travail.saisie_commune'],
-            ['id' => 35, 'tri' => 430, 'nom' => 'Fiche travail validation', 'description' => 'Validation des fiches de travail', 'api_key' => 'fiche_travail.validation'],
-            ['id' => 36, 'tri' => 440, 'nom' => 'Fiche travail config', 'description' => 'Configuration des fiches de travail', 'api_key' => 'fiche_travail.config'],
+            ['id' => 32, 'tri' => 400, 'nom' => 'Fiche travail lecture', 'description' => 'Consulter les fiches de travail', 'api_key' => 'fiche_travail.lecture'],
+            ['id' => 33, 'tri' => 410, 'nom' => 'Fiche travail personnelle', 'description' => 'Saisir ses propres fiches de travail', 'api_key' => 'fiche_travail.saisie_perso'],
+            ['id' => 34, 'tri' => 420, 'nom' => 'Fiche travail commune', 'description' => 'Saisir les fiches des autres sapeurs', 'api_key' => 'fiche_travail.saisie_commune'],
+            ['id' => 35, 'tri' => 430, 'nom' => 'Fiche travail validation', 'description' => 'Valider les fiches de travail', 'api_key' => 'fiche_travail.validation'],
+            ['id' => 36, 'tri' => 440, 'nom' => 'Fiche travail config', 'description' => 'Paramétrer les types de travaux et tarifs', 'api_key' => 'fiche_travail.config'],
 
-            ['id' => 29, 'tri' => 500, 'nom' => 'Cours lecture', 'description' => 'Affichage des cours', 'api_key' => 'cours.lecture'],
-            ['id' => 30, 'tri' => 510, 'nom' => 'Cours modification', 'description' => 'Modification des cours', 'api_key' => 'cours.modification'],
-            ['id' => 31, 'tri' => 520, 'nom' => 'Cours config', 'description' => 'Configuration des cours', 'api_key' => 'cours.config'],
+            ['id' => 29, 'tri' => 500, 'nom' => 'Cours lecture', 'description' => 'Consulter les cours', 'api_key' => 'cours.lecture'],
+            ['id' => 30, 'tri' => 510, 'nom' => 'Cours modification', 'description' => 'Inutilisée', 'api_key' => 'cours.modification'],
+            ['id' => 31, 'tri' => 520, 'nom' => 'Cours config', 'description' => 'Inutilisée', 'api_key' => 'cours.config'],
 
-            ['id' => 24, 'tri' => 600, 'nom' => 'Matériel lecture', 'description' => 'Affichage du matériel', 'api_key' => 'materiel.lecture'],
-            ['id' => 25, 'tri' => 610, 'nom' => 'Matériel modification', 'description' => 'Modification du matériel', 'api_key' => 'materiel.modification'],
-            ['id' => 47, 'tri' => 615, 'nom' => 'Matériel contrôle', 'description' => 'Exécution des contrôles du matériel', 'api_key' => 'materiel.controle'],
-            ['id' => 48, 'tri' => 616, 'nom' => 'Matériel inventaire', 'description' => 'Démarrage, saisie et validation des inventaires du matériel', 'api_key' => 'materiel.inventaire'],
-            ['id' => 26, 'tri' => 620, 'nom' => 'Matériel config', 'description' => 'Configuration du matériel', 'api_key' => 'materiel.config'],
+            ['id' => 24, 'tri' => 600, 'nom' => 'Matériel lecture', 'description' => 'Consulter le matériel en stock et des sapeurs', 'api_key' => 'materiel.lecture'],
+            ['id' => 25, 'tri' => 610, 'nom' => 'Matériel modification', 'description' => 'Créer et modifier le matériel', 'api_key' => 'materiel.modification'],
+            ['id' => 47, 'tri' => 615, 'nom' => 'Matériel contrôle', 'description' => 'Exécuter les contrôles du matériel', 'api_key' => 'materiel.controle'],
+            ['id' => 48, 'tri' => 616, 'nom' => 'Matériel inventaire', 'description' => 'Gérer les inventaires du matériel', 'api_key' => 'materiel.inventaire'],
+            ['id' => 26, 'tri' => 620, 'nom' => 'Matériel config', 'description' => 'Paramétrer le module matériel', 'api_key' => 'materiel.config'],
 
-            ['id' => 9, 'tri' => 700, 'nom' => 'Organisation modification', 'description' => 'Modification des groupes', 'api_key' => 'organisation.modification'],
+            ['id' => 9, 'tri' => 700, 'nom' => 'Organisation modification', 'description' => 'Gérer les groupes et leurs membres', 'api_key' => 'organisation.modification'],
 
-            ['id' => 37, 'tri' => 750, 'nom' => 'Absences lecture', 'description' => 'Affichage des absences', 'api_key' => 'absence.lecture'],
-            ['id' => 38, 'tri' => 760, 'nom' => 'Absences modification', 'description' => 'Modification des absences', 'api_key' => 'absence.modification'],
-            ['id' => 39, 'tri' => 770, 'nom' => 'Absences config', 'description' => 'Configuration des absences', 'api_key' => 'absence.config'],
+            ['id' => 37, 'tri' => 750, 'nom' => 'Absences lecture', 'description' => 'Consulter les absences', 'api_key' => 'absence.lecture'],
+            ['id' => 38, 'tri' => 760, 'nom' => 'Absences modification', 'description' => 'Saisir et modifier les absences', 'api_key' => 'absence.modification'],
+            ['id' => 39, 'tri' => 770, 'nom' => 'Absences config', 'description' => 'Paramétrer le module absences', 'api_key' => 'absence.config'],
 
-            ['id' => 3, 'tri' => 805, 'nom' => 'Comptabilité modification', 'description' => 'Comptabilité, modification', 'api_key' => 'comptabilite.modification'],
-            ['id' => 40, 'tri' => 800, 'nom' => 'Comptabilité lecture', 'description' => 'Comptabilité, lecture', 'api_key' => 'comptabilite.lecture'],
-            ['id' => 16, 'tri' => 810, 'nom' => 'Config pour comptabilite', 'description' => 'Configuration pour module contrôles médicaux', 'api_key' => 'comptabilite.config'],
+            ['id' => 3, 'tri' => 805, 'nom' => 'Comptabilité modification', 'description' => 'Saisir les imputations, frais et amendes', 'api_key' => 'comptabilite.modification'],
+            ['id' => 40, 'tri' => 800, 'nom' => 'Comptabilité lecture', 'description' => 'Consulter la comptabilité', 'api_key' => 'comptabilite.lecture'],
+            ['id' => 16, 'tri' => 810, 'nom' => 'Config pour comptabilite', 'description' => 'Paramétrer et clôturer la comptabilité', 'api_key' => 'comptabilite.config'],
 
-            ['id' => 46, 'tri' => 900, 'nom' => 'Contrôle médical lecture', 'description' => 'Affichage des contrôles médicaux', 'api_key' => 'controle_medical.lecture'],
-            ['id' => 10, 'tri' => 905, 'nom' => 'Contrôle médical modification', 'description' => 'Gestion des contrôles médicaux', 'api_key' => 'controle_medical.modification'],
-            ['id' => 17, 'tri' => 910, 'nom' => 'Config pour contrôle medical', 'description' => 'Configuration pour module contrôles médicaux', 'api_key' => 'controle_medical.config'],
+            ['id' => 46, 'tri' => 900, 'nom' => 'Contrôle médical lecture', 'description' => 'Consulter les contrôles médicaux', 'api_key' => 'controle_medical.lecture'],
+            ['id' => 10, 'tri' => 905, 'nom' => 'Contrôle médical modification', 'description' => 'Planifier et saisir les contrôles médicaux', 'api_key' => 'controle_medical.modification'],
+            ['id' => 17, 'tri' => 910, 'nom' => 'Config pour contrôle medical', 'description' => 'Paramétrer médecins et types de contrôles', 'api_key' => 'controle_medical.config'],
 
-            ['id' => 18, 'tri' => 1010, 'nom' => 'Config pour utilisateur', 'description' => 'Configuration des différents rôles', 'api_key' => 'utilisateur.config'],
-            ['id' => 19, 'tri' => 1010, 'nom' => 'Config générale', 'description' => 'Configuration des informations du SIS', 'api_key' => 'sis.config'],
-            ['id' => 45, 'tri' => 1000, 'nom' => 'Utilisateur lecture', 'description' => 'Affichage des utilisateurs et de leurs rôles', 'api_key' => 'utilisateur.lecture'],
-            ['id' => 11, 'tri' => 1005, 'nom' => 'Utilisateur modification', 'description' => 'Modification des droits des utilisateurs', 'api_key' => 'utilisateur.modification'],
+            ['id' => 18, 'tri' => 1010, 'nom' => 'Config pour utilisateur', 'description' => 'Gérer les rôles et leurs permissions', 'api_key' => 'utilisateur.config'],
+            ['id' => 19, 'tri' => 1010, 'nom' => 'Config générale', 'description' => 'Modifier les informations du SIS', 'api_key' => 'sis.config'],
+            ['id' => 45, 'tri' => 1000, 'nom' => 'Utilisateur lecture', 'description' => 'Consulter les utilisateurs et leurs rôles', 'api_key' => 'utilisateur.lecture'],
+            ['id' => 11, 'tri' => 1005, 'nom' => 'Utilisateur modification', 'description' => 'Attribuer les rôles aux utilisateurs', 'api_key' => 'utilisateur.modification'],
 
-            ['id' => 44, 'tri' => 1100, 'nom' => 'SMS lecture', 'description' => 'Visualisation des SMS envoyés', 'api_key' => 'sms.lecture'],
-            ['id' => 27, 'tri' => 1110, 'nom' => 'SMS envoie', 'description' => 'Envoie de SMS', 'api_key' => 'sms.envoie'],
-            ['id' => 28, 'tri' => 1120, 'nom' => 'SMS config', 'description' => 'Configuration du des SMS', 'api_key' => 'sms.config'],
+            ['id' => 44, 'tri' => 1100, 'nom' => 'SMS lecture', 'description' => 'Consulter les SMS envoyés', 'api_key' => 'sms.lecture'],
+            ['id' => 27, 'tri' => 1110, 'nom' => 'SMS envoie', 'description' => 'Envoyer des SMS aux sapeurs', 'api_key' => 'sms.envoie'],
+            ['id' => 28, 'tri' => 1120, 'nom' => 'SMS config', 'description' => 'Paramétrer le compte aspsms', 'api_key' => 'sms.config'],
 
-            ['id' => 41, 'tri' => 1200, 'nom' => 'RTA lecture', 'description' => 'Accès aux informations RTA', 'api_key' => 'rta.lecture'],
-            ['id' => 42, 'tri' => 1210, 'nom' => 'RTA modification', 'description' => 'Envoie de modifications au RTA', 'api_key' => 'rta.modification'],
-            ['id' => 43, 'tri' => 1230, 'nom' => 'RTA config', 'description' => 'Configuration du RTA', 'api_key' => 'rta.config'],
-
-            ['id' => 20, 'tri' => 2000, 'nom' => 'Admin', 'description' => 'Paramètres admin du système', 'api_key' => 'admin.tout'],
+            ['id' => 41, 'tri' => 1200, 'nom' => 'RTA lecture', 'description' => 'Consulter les données RTA', 'api_key' => 'rta.lecture'],
+            ['id' => 42, 'tri' => 1210, 'nom' => 'RTA modification', 'description' => 'Envoyer les références au RTA', 'api_key' => 'rta.modification'],
+            ['id' => 43, 'tri' => 1230, 'nom' => 'RTA config', 'description' => 'Paramétrer le compte RTA', 'api_key' => 'rta.config'],
         ];
 
         // unguarded : `id` n'est pas fillable, sans cela une permission absente de la
@@ -151,6 +149,12 @@ class DBCustomSeed extends Command
         // (id 25), qui en avaient la responsabilité jusqu'ici.
         printf("Seed Permission materiel.inventaire pour les rôles et jetons API materiel.modification\n");
         $this->grantToHoldersOf(25, 48);
+
+        // admin.tout (id 20) n'était vérifiée nulle part (l'administration de la plateforme
+        // passe par le flag `admin` du compte) : on la supprime. Ses attributions aux rôles
+        // et aux jetons API partent avec (clés étrangères en cascade).
+        printf("Suppression de la permission admin.tout\n");
+        Permission::where(['id' => 20, 'api_key' => 'admin.tout'])->delete();
 
         printf("Migrating done\n");
         return 0;
