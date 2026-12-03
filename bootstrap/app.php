@@ -6,6 +6,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Sentry\Laravel\Integration;
 
+use App\Auth\Factors\TwoFactorException;
 use App\Http\Middleware\ImpersonationReadOnly;
 use App\Http\Middleware\JwtTokenValidatorAdmin;
 use App\Http\Middleware\JwtTokenValidatorRole;
@@ -32,6 +33,8 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         Integration::handles($exceptions);
+        // Erreurs 2FA attendues (code invalide, TOTP déjà activé…) : réponse 4xx, pas un bug.
+        $exceptions->dontReport(TwoFactorException::class);
         // ValidationException est rendue nativement par Laravel en
         // {"message": "...", "errors": {champ: [...]}} @ 422 — même forme
         // que le reste de l'API, pas besoin de handler custom.

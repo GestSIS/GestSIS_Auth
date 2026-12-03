@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Auth\Factors\TwoFactorException;
 use App\Auth\TokenTools;
 use App\Models\TwoFactorMethod;
 use App\Models\User;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Hash;
 use OTPHP\TOTP;
 use Tests\TestCase;
@@ -151,6 +153,24 @@ class TwoFactorSetupTest extends TestCase
         $response = $this->withHeaders($this->authHeaders($user))->postJson('/api/v1/2fa/totp/enable', ['password' => 'password']);
 
         $response->assertStatus(409);
+    }
+
+    /**
+     * Confirmation envoyée une seconde fois (double envoi du formulaire) : refusée,
+     * mais c'est une erreur métier attendue, pas remontée dans Sentry.
+     */
+    public function testConfirmingAgainOnceActiveIsRejectedWithoutBeingReported(): void
+    {
+        $user = User::factory()->create();
+        $secret = $this->enableAndConfirm($user);
+        Exceptions::fake();
+
+        $response = $this->withHeaders($this->authHeaders($user))->postJson('/api/v1/2fa/totp/confirm', [
+            'code' => $this->totpCode($secret),
+        ]);
+
+        $response->assertStatus(409)->assertJson(['message' => 'Le TOTP est déjà activé sur ce compte']);
+        Exceptions::assertNotReported(TwoFactorException::class);
     }
 
     /**
