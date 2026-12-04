@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Auth\TokenTools;
 use App\Models\ApiToken;
+use App\Models\TwoFactorMethod;
+use App\Models\TwoFactorPolicy;
 use App\Models\User;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
@@ -165,5 +167,28 @@ class ApiTokenAccountRestrictionsTest extends TestCase
                 && $context['user_id'] === $user->id
                 && isset($context['admin_id'])
         )->once();
+    }
+
+    /**
+     * L'admin qui usurpe un compte voit le même bandeau d'incitation 2FA
+     * que l'utilisateur.
+     */
+    public function testImpersonationTokenCarriesTheTwoFactorNudgeOfTheTargetAccount(): void
+    {
+        $policy = TwoFactorPolicy::current();
+        $policy->enforced_at = now()->addDays(10);
+        $policy->save();
+
+        $admin = User::factory()->create(['admin' => true]);
+        $headers = ['Authorization' => 'Bearer ' . TokenTools::createAccessToken($admin, [], [], [], true, sessionId: 'session-admin')];
+        $unprotected = User::factory()->create();
+        $protected = User::factory()->has(TwoFactorMethod::factory(), 'twoFactorMethods')->create();
+
+        $this->withHeaders($headers)->getJson('/api/v1/admin/token?user_id=' . $unprotected->id)
+            ->assertOk()
+            ->assertJsonPath('twoFactorNudge.daysRemaining', 9);
+        $this->withHeaders($headers)->getJson('/api/v1/admin/token?user_id=' . $protected->id)
+            ->assertOk()
+            ->assertJsonPath('twoFactorNudge', null);
     }
 }
