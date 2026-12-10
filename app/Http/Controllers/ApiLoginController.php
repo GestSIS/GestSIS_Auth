@@ -87,7 +87,6 @@ class ApiLoginController extends Controller
 
         return response()->json([
             "accessToken" => $accessToken,
-            // L'admin voit le bandeau d'incitation 2FA tel que l'utilisateur le voit.
             "twoFactorNudge" => LoginResponder::twoFactorNudgeFor($user),
         ]);
     }
