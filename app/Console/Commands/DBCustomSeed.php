@@ -119,11 +119,11 @@ class DBCustomSeed extends Command
 
         $this->assignSisDomaineToNewPermissions();
 
-        printf("Seed Permission facturation.lecture pour les rôles et jetons API comptabilite.lecture\n");
+        printf("Seed Permission facture.lecture pour les rôles et jetons API comptabilite.lecture\n");
         $this->grantToHoldersOf(40, 49);
-        printf("Seed Permission facturation.modification pour les rôles et jetons API comptabilite.modification\n");
+        printf("Seed Permission facture.modification pour les rôles et jetons API comptabilite.modification\n");
         $this->grantToHoldersOf(3, 50);
-        printf("Seed Permission facturation.config pour les rôles et jetons API comptabilite.config\n");
+        printf("Seed Permission facture.config pour les rôles et jetons API comptabilite.config\n");
         $this->grantToHoldersOf(16, 51);
 
         printf("Migrating done\n");

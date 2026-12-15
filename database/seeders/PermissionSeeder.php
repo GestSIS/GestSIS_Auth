@@ -25,6 +25,7 @@ class PermissionSeeder extends Seeder
             // Organisation : 700
             // Absences : 750
             // Comptabilité : 800
+            // Facturation : 850
             // Contrôles médicaux : 900
             // SMS : 1100
             // Utilisateur : 1000
