@@ -22,6 +22,8 @@ class AdminUserController extends Controller
     /**
      * `two_factor_enabled` : au moins une méthode 2FA confirmée (TOTP ou clé
      * WebAuthn), même définition que User::hasTwoFactorEnabled().
+     * `two_factor_enabled_at` : confirmation de la plus ancienne méthode encore
+     * active (une méthode retirée est supprimée, sans historique).
      *
      * @return Builder<User>
      */
@@ -29,7 +31,9 @@ class AdminUserController extends Controller
     {
         return User::with(['userRoles', 'sapeur'])->withExists([
             'twoFactorMethods as two_factor_enabled' => fn (Builder $methods) => $methods->whereNotNull('confirmed_at'),
-        ]);
+        ])
+            ->withMin('twoFactorMethods as two_factor_enabled_at', 'confirmed_at')
+            ->withCasts(['two_factor_enabled_at' => 'datetime']);
     }
 
     /**

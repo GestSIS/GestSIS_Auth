@@ -183,6 +183,34 @@ class AdminTwoFactorControllerTest extends TestCase
             ->assertJsonPath('data.two_factor_enabled', false);
     }
 
+    /**
+     * `two_factor_enabled_at` : confirmation de la plus ancienne méthode encore
+     * active ; un enrôlement en cours ne compte pas.
+     */
+    public function testAdminUserDetailExposesTheTwoFactorActivationDate(): void
+    {
+        $headers = $this->adminHeaders();
+        $protected = User::factory()->create();
+        TwoFactorMethod::factory()->totp()->create([
+            'user_id' => $protected->id,
+            'confirmed_at' => '2026-11-20 08:00:00',
+        ]);
+        TwoFactorMethod::factory()->totp()->create([
+            'user_id' => $protected->id,
+            'confirmed_at' => '2026-10-05 08:00:00',
+        ]);
+        $enrolling = User::factory()->create();
+        TwoFactorMethod::factory()->totp()->create(['user_id' => $enrolling->id, 'confirmed_at' => null]);
+
+        $this->withHeaders($headers)->getJson("/api/v1/admin/users/{$protected->id}")
+            ->assertOk()
+            ->assertJsonPath('data.two_factor_enabled_at', Carbon::parse('2026-10-05 08:00:00')->toJSON());
+        $this->withHeaders($headers)->getJson("/api/v1/admin/users/{$enrolling->id}")
+            ->assertOk()
+            ->assertJsonPath('data.two_factor_enabled', false)
+            ->assertJsonPath('data.two_factor_enabled_at', null);
+    }
+
     public function testNonAdminCannotReadStats(): void
     {
         $user = User::factory()->create();

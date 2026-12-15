@@ -78,7 +78,7 @@ class AdminUserControllerTwoFactorSecretExposureTest extends TestCase
         $response->assertOk();
         $listed = collect($response->json('data'))->firstWhere('id', $member->id);
         $this->assertNotNull($listed);
-        foreach (['two_factor_enabled', ...User::ADMIN_ONLY_ATTRIBUTES] as $attribute) {
+        foreach (['two_factor_enabled', 'two_factor_enabled_at', ...User::ADMIN_ONLY_ATTRIBUTES] as $attribute) {
             $this->assertArrayNotHasKey($attribute, $listed);
         }
         $this->assertStringNotContainsString('Tablette partagée caserne', $response->getContent());
