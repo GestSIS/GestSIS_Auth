@@ -82,9 +82,13 @@ class DBCustomSeed extends Command
             ['id' => 38, 'tri' => 760, 'nom' => 'Absences modification', 'description' => 'Saisir et modifier les absences', 'api_key' => 'absence.modification'],
             ['id' => 39, 'tri' => 770, 'nom' => 'Absences config', 'description' => 'Paramétrer le module absences', 'api_key' => 'absence.config'],
 
-            ['id' => 3, 'tri' => 805, 'nom' => 'Comptabilité modification', 'description' => 'Saisir les imputations, frais et amendes', 'api_key' => 'comptabilite.modification'],
             ['id' => 40, 'tri' => 800, 'nom' => 'Comptabilité lecture', 'description' => 'Consulter la comptabilité', 'api_key' => 'comptabilite.lecture'],
+            ['id' => 3, 'tri' => 805, 'nom' => 'Comptabilité modification', 'description' => 'Saisir les imputations, frais et amendes', 'api_key' => 'comptabilite.modification'],
             ['id' => 16, 'tri' => 810, 'nom' => 'Config pour comptabilite', 'description' => 'Paramétrer et clôturer la comptabilité', 'api_key' => 'comptabilite.config'],
+
+            ['id' => 49, 'tri' => 850, 'nom' => 'Facturation lecture', 'description' => 'Consulter les factures', 'api_key' => 'facture.lecture'],
+            ['id' => 50, 'tri' => 855, 'nom' => 'Facturation modification', 'description' => 'Saisir les factures', 'api_key' => 'facture.modification'],
+            ['id' => 51, 'tri' => 860, 'nom' => 'Config pour facturation', 'description' => 'Paramétrer les factures', 'api_key' => 'facture.config'],
 
             ['id' => 46, 'tri' => 900, 'nom' => 'Contrôle médical lecture', 'description' => 'Consulter les contrôles médicaux', 'api_key' => 'controle_medical.lecture'],
             ['id' => 10, 'tri' => 905, 'nom' => 'Contrôle médical modification', 'description' => 'Planifier et saisir les contrôles médicaux', 'api_key' => 'controle_medical.modification'],
@@ -113,48 +117,14 @@ class DBCustomSeed extends Command
             }
         });
 
-        // utilisateur.tout (id 11) a été renommé en utilisateur.modification (même id,
-        // mis à jour par le updateOrCreate ci-dessus) ; tout rôle qui avait `tout` a donc
-        // déjà `modification` automatiquement. On attribue en plus la nouvelle permission
-        // utilisateur.lecture (id 45) à ces mêmes rôles pour reproduire le comportement
-        // combiné de l'ancien `tout`. firstOrCreate pour rester idempotent si la commande
-        // est relancée.
-        printf("Seed Permission utilisateur.lecture pour les rôles utilisateur.modification\n");
-        $modificationRoleIds = PermissionRole::where(['permission_id' => 11])->get()->pluck('role_id');
-
-        foreach (array_unique($modificationRoleIds->toArray()) as $roleId) {
-            PermissionRole::firstOrCreate(['permission_id' => 45, 'role_id' => $roleId]);
-        }
-
-        // Même principe : controle_medical.tout (id 10) renommé en
-        // controle_medical.modification (même id) ; on attribue en plus la nouvelle
-        // permission controle_medical.lecture (id 46) à ces mêmes rôles.
-        printf("Seed Permission controle_medical.lecture pour les rôles controle_medical.modification\n");
-        $controleMedicalModificationRoleIds = PermissionRole::where(['permission_id' => 10])->get()->pluck('role_id');
-
-        foreach (array_unique($controleMedicalModificationRoleIds->toArray()) as $roleId) {
-            PermissionRole::firstOrCreate(['permission_id' => 46, 'role_id' => $roleId]);
-        }
-
-        // Nouvelle permission materiel.controle (id 47) : l'exécution des contrôles
-        // matériel n'est plus couverte par materiel.modification. Pour que personne ne
-        // perde ce droit, on l'attribue à tous les rôles et jetons API qui ont
-        // materiel.modification (id 25).
-        printf("Seed Permission materiel.controle pour les rôles et jetons API materiel.modification\n");
         $this->assignSisDomaineToNewPermissions();
-        $this->grantToHoldersOf(25, 47);
 
-        // Nouvelle permission materiel.inventaire (id 48) : démarrer, saisir et valider un
-        // inventaire. On l'attribue aux rôles et jetons API qui ont materiel.modification
-        // (id 25), qui en avaient la responsabilité jusqu'ici.
-        printf("Seed Permission materiel.inventaire pour les rôles et jetons API materiel.modification\n");
-        $this->grantToHoldersOf(25, 48);
-
-        // admin.tout (id 20) n'était vérifiée nulle part (l'administration de la plateforme
-        // passe par le flag `admin` du compte) : on la supprime. Ses attributions aux rôles
-        // et aux jetons API partent avec (clés étrangères en cascade).
-        printf("Suppression de la permission admin.tout\n");
-        Permission::where(['id' => 20, 'api_key' => 'admin.tout'])->delete();
+        printf("Seed Permission facturation.lecture pour les rôles et jetons API comptabilite.lecture\n");
+        $this->grantToHoldersOf(40, 49);
+        printf("Seed Permission facturation.modification pour les rôles et jetons API comptabilite.modification\n");
+        $this->grantToHoldersOf(3, 50);
+        printf("Seed Permission facturation.config pour les rôles et jetons API comptabilite.config\n");
+        $this->grantToHoldersOf(16, 51);
 
         printf("Migrating done\n");
         return 0;

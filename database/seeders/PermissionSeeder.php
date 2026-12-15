@@ -72,6 +72,10 @@ class PermissionSeeder extends Seeder
             ['id' => 3, 'tri' => 805, 'nom' => 'Comptabilité modification', 'description' => 'Saisir les imputations, frais et amendes', 'api_key' => 'comptabilite.modification'],
             ['id' => 16, 'tri' => 810, 'nom' => 'Config pour comptabilite', 'description' => 'Paramétrer et clôturer la comptabilité', 'api_key' => 'comptabilite.config'],
 
+            ['id' => 49, 'tri' => 850, 'nom' => 'Facturation lecture', 'description' => 'Consulter les factures', 'api_key' => 'facture.lecture'],
+            ['id' => 50, 'tri' => 855, 'nom' => 'Facturation modification', 'description' => 'Saisir les factures', 'api_key' => 'facture.modification'],
+            ['id' => 51, 'tri' => 860, 'nom' => 'Config pour facturation', 'description' => 'Paramétrer les factures', 'api_key' => 'facture.config'],
+
             ['id' => 46, 'tri' => 900, 'nom' => 'Contrôle médical lecture', 'description' => 'Consulter les contrôles médicaux', 'api_key' => 'controle_medical.lecture'],
             ['id' => 10, 'tri' => 905, 'nom' => 'Contrôle médical modification', 'description' => 'Planifier et saisir les contrôles médicaux', 'api_key' => 'controle_medical.modification'],
             ['id' => 17, 'tri' => 910, 'nom' => 'Config pour contrôle medical', 'description' => 'Paramétrer médecins et types de contrôles', 'api_key' => 'controle_medical.config'],
