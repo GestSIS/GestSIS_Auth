@@ -1,17 +1,22 @@
-FROM php:8.5-cli
+FROM php:8.6-cli
+
+# pie remplace pecl, absent des images PHP depuis la 8.6
+COPY --from=ghcr.io/php/pie:1.6.4-bin /pie /usr/bin/pie
+
+# 6.4.0 : première version de phpredis qui compile avec PHP 8.6
+ARG PHPREDIS_VERSION=6.4.0RC3
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libfreetype6-dev libjpeg-dev libpng-dev libwebp-dev libzip-dev \
+    && apt-get install -y --no-install-recommends libfreetype6-dev libjpeg-dev libpng-dev libwebp-dev libzip-dev libonig-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && apt-get install -y --no-install-recommends libgmp-dev git vim zip unzip \
-    && docker-php-ext-install gd gmp pdo_mysql zip \
+    && apt-get install -y --no-install-recommends libgmp-dev libtool git vim zip unzip \
+    && docker-php-ext-install gd gmp mbstring pdo_mysql zip \
     # redis
-    && pecl install --onlyreqdeps --force redis \
-    && docker-php-ext-enable redis \
+    && pie install --no-interaction phpredis/phpredis:${PHPREDIS_VERSION} \
     # clean up
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* \
-    && rm -rf /tmp/pear/
+    ;
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
