@@ -38,10 +38,10 @@ jobs:
             UserKnownHostsFile ~/.ssh/known_hosts
           END
         env:
-          SSH_USER: ${{ secrets.STAGING_SSH_USER }}
+          SSH_USER: ${{ vars.STAGING_SSH_USER }}
           SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
-          SSH_HOST: ${{ secrets.STAGING_SSH_HOST }}
-          KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+          SSH_HOST: ${{ vars.STAGING_SSH_HOST }}
+          KNOWN_HOSTS: ${{ vars.STAGING_KNOWN_HOSTS }}
 
       - name: Checkout the source
         run: ssh staging "cd auth.gestsis.ch && git pull"
