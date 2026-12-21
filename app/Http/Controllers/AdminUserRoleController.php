@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\UserRole;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class AdminUserRoleController extends Controller
 {
@@ -32,6 +34,13 @@ class AdminUserRoleController extends Controller
 
         $userRole = UserRole::create($data);
 
+        Log::info('Rôle attribué à un utilisateur (admin)', [
+            'actor_id' => Auth::id(),
+            'role_id' => $userRole->role_id,
+            'user_id' => $userRole->user_id,
+            'ip' => $request->ip(),
+        ]);
+
         return response()->json(['data' => $userRole], 201);
     }
 
@@ -40,7 +49,16 @@ class AdminUserRoleController extends Controller
      */
     public function destroy(Request $request, int $userRoleId): JsonResponse
     {
+        $userRole = UserRole::find($userRoleId);
         UserRole::where('id', '=', $userRoleId)->delete();
+
+        Log::info('Rôle retiré à un utilisateur (admin)', [
+            'actor_id' => Auth::id(),
+            'role_id' => $userRole?->role_id,
+            'user_id' => $userRole?->user_id,
+            'ip' => $request->ip(),
+        ]);
+
         return response()->json(null, 204);
     }
 }

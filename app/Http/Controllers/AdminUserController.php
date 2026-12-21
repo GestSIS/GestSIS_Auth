@@ -10,6 +10,8 @@ use App\Models\Sapeur;
 use App\Models\UserRole;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class AdminUserController extends Controller
 {
@@ -52,9 +54,18 @@ class AdminUserController extends Controller
             'admin' => 'required|boolean',
         ]);
 
-        $user->update($data);
+        $user->fill($data);
         $user->admin = $data['admin'];
+        $changedFields = array_keys($user->getDirty());
         $user->save();
+
+        Log::info('Utilisateur modifié (admin)', [
+            'actor_id' => Auth::id(),
+            'user_id' => $user->id,
+            'champs_modifies' => $changedFields,
+            'admin' => $user->admin,
+            'ip' => $request->ip(),
+        ]);
 
         return response()->json(['data' => $this->adminUserQuery()->find($userId)?->makeVisible(User::ADMIN_ONLY_ATTRIBUTES)]);
     }
@@ -79,6 +90,13 @@ class AdminUserController extends Controller
         Sapeur::where('user_id', '=', $userId)->delete();
         PasswordResetToken::where('user_id', '=', $userId)->delete();
         User::where('id', '=', $userId)->delete();
+
+        Log::info('Utilisateur supprimé (admin)', [
+            'actor_id' => Auth::id(),
+            'user_id' => $userId,
+            'ip' => $request->ip(),
+        ]);
+
         return response()->json(null, 204);
     }
 }

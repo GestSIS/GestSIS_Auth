@@ -272,6 +272,20 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class, 'user_roles');
     }
 
+    /**
+     * Comptes gérés par une organisation : ceux qui y ont un lien sapeur ou un
+     * rôle. Une organisation ne voit pas les autres comptes et ne peut pas leur
+     * attribuer de rôle (UserController, UserRoleController).
+     *
+     * @param Builder<User> $query
+     */
+    public function scopeInOrganisation(Builder $query, int $organisationId): void
+    {
+        $query->where(fn (Builder $accounts) => $accounts
+            ->whereHas('sapeur', fn (Builder $links) => $links->where('sapeurs.organisation_id', $organisationId))
+            ->orWhereHas('roles', fn (Builder $roles) => $roles->where('roles.organisation_id', $organisationId)));
+    }
+
     public function sapeur(): HasMany
     {
         return $this->hasMany(Sapeur::class);

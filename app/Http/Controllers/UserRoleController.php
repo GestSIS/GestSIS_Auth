@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Role;
 use App\Models\Organisation;
+use App\Models\User;
 use App\Models\UserRole;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -43,6 +44,10 @@ class UserRoleController extends Controller
         $organisation = Organisation::where('org_key', $sisKey)->first();
         if (is_null($organisation)) {
             return response()->json(['message' => "Invalid sis key"], 403);
+        }
+
+        if (!User::inOrganisation($organisation->id)->whereKey($userId)->exists()) {
+            return response()->json(['message' => "Utilisateur introuvable dans ce SIS"], 404);
         }
 
         $roles = DB::table('user_roles')->join('roles', 'roles.id', '=', 'user_roles.role_id')
@@ -109,7 +114,7 @@ class UserRoleController extends Controller
         }
 
         $data = $request->validate([
-            'user_id' => 'required|string|min:1|exists:users,id',
+            'user_id' => 'required|string|min:1',
         ]);
 
         $role = Role::find($roleId);
@@ -118,6 +123,10 @@ class UserRoleController extends Controller
         }
         if ($role->organisation_id != $organisation->id) {
             return response()->json(['message' => "Ce rôle n'appartient pas à ce SIS"], 403);
+        }
+
+        if (!User::inOrganisation($organisation->id)->whereKey($data['user_id'])->exists()) {
+            return response()->json(['message' => "Utilisateur introuvable dans ce SIS"], 404);
         }
 
         // Ajout

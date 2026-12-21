@@ -63,6 +63,12 @@ class AdminOrganisationController extends Controller
         ]);
         $organisation->save();
 
+        Log::info('Organisation créée (admin)', [
+            'actor_id' => Auth::id(),
+            'organisation_id' => $organisation->id,
+            'ip' => $request->ip(),
+        ]);
+
         return response()->json(['data' => $organisation], 201);
     }
 
@@ -87,6 +93,12 @@ class AdminOrganisationController extends Controller
             'mobile' => $data['mobile'],
         ]);
         $organisation->save();
+
+        Log::info('Organisation modifiée (admin)', [
+            'actor_id' => Auth::id(),
+            'organisation_id' => $organisation->id,
+            'ip' => $request->ip(),
+        ]);
 
         return response()->json(['data' => $organisation]);
     }
