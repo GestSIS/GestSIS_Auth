@@ -33,6 +33,10 @@ class RateLimitServiceProvider extends ServiceProvider
         RateLimiter::for('step-up-by-ip', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('api-token-creation', fn (Request $request) => Limit::perHour(5)->by((string) Auth::id()));
 
+        // Mot de passe au login : un attaquant qui change d'IP échappe à la limite
+        // `auth-by-ip`, pas à celle-ci.
+        RateLimiter::for('login-failures', fn (Request $request) => Limit::perMinutes(15, 10)->by(self::accountKey($request)));
+
         // Code 2FA au login : compte identifié par le pre-auth token.
         RateLimiter::for('two-factor-verify-failures', function (Request $request) {
             try {
@@ -47,9 +51,7 @@ class RateLimitServiceProvider extends ServiceProvider
         // Ré-authentification (mot de passe + code) avant une action sensible.
         // `change-password` est public : le compte y est identifié par l'email.
         RateLimiter::for('step-up-failures', function (Request $request) {
-            $key = Auth::id() !== null
-                ? 'user:' . Auth::id()
-                : 'email:' . strtolower((string) $request->input('email'));
+            $key = Auth::id() !== null ? 'user:' . Auth::id() : self::accountKey($request);
 
             return Limit::perMinutes(15, 5)->by($key);
         });
@@ -70,5 +72,22 @@ class RateLimitServiceProvider extends ServiceProvider
                     'message' => 'Trop de tentatives. Demandez un nouveau code de confirmation.',
                 ], 429));
         });
+    }
+
+    /**
+     * Compte visé par une requête publique, identifié par l'id plutôt que par
+     * l'email saisi : la base ignore la casse et les accents, chaque écriture du
+     * même email aurait sinon son propre compteur.
+     */
+    private static function accountKey(Request $request): string
+    {
+        $email = $request->input('email');
+        if (!is_string($email)) {
+            return "ip:{$request->ip()}";
+        }
+
+        $userId = User::where('email', $email)->value('id');
+
+        return $userId !== null ? "user:{$userId}" : 'email:' . strtolower($email);
     }
 }

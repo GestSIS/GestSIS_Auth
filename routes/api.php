@@ -48,7 +48,8 @@ Route::group(['prefix' => 'v1'], function () {
     // `throttle:<nom>` compte chaque requête (par IP) ; `throttle-failures:<nom>`
     // ne compte que les échecs, par compte.
     Route::middleware('throttle:auth-by-ip')->group(function () {
-        Route::post('login', [ApiLoginController::class, 'login']);
+        Route::post('login', [ApiLoginController::class, 'login'])
+            ->middleware('throttle-failures:login-failures');
         Route::post('forgotten-password', [ApiMotDePasseController::class, 'request']);
         Route::post('reset-password', [ApiMotDePasseController::class, 'reset']);
         Route::post('change-password', [ApiMotDePasseController::class, 'changer'])
