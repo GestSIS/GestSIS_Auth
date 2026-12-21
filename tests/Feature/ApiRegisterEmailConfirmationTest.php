@@ -168,6 +168,25 @@ class ApiRegisterEmailConfirmationTest extends TestCase
         $this->assertNull(User::where('email', 'brute-force@example.com')->first()->email_verified_at);
     }
 
+    /**
+     * La base compare les emails sans tenir compte des accents : chaque écriture
+     * du même email doit partager le même compteur. « ā » et non « á », que
+     * Laravel normalise déjà dans ses clés de limite.
+     */
+    public function testAccentVariantsOfTheEmailShareTheSameFailedAttemptsCounter(): void
+    {
+        $this->registerWithAKnownSapeurEmail('variante@example.com');
+        $plainCode = $this->extractSentCode();
+
+        foreach (['variante', 'vāriante', 'variānte', 'variantē', 'vāriānte'] as $localPart) {
+            $this->postJson('/api/v1/confirmer-email', ['email' => "{$localPart}@example.com", 'code' => 'FAUXCODE'])
+                ->assertStatus(401);
+        }
+
+        $this->postJson('/api/v1/confirmer-email', ['email' => 'variante@example.com', 'code' => $plainCode])
+            ->assertStatus(429);
+    }
+
     public function testResendingACodeResetsTheFailedAttemptsCounter(): void
     {
         $this->registerWithAKnownSapeurEmail('renvoi@example.com');

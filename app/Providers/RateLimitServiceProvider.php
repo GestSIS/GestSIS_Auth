@@ -62,12 +62,12 @@ class RateLimitServiceProvider extends ServiceProvider
         // manuelle. La date d'expiration ne suffit pas : précise à la seconde,
         // elle serait identique pour deux codes émis dans la même seconde.
         RateLimiter::for('email-confirmation-failures', function (Request $request) {
-            $email = strtolower((string) $request->input('email'));
-            $codeHash = User::where('email', $email)->value('validate_email_token');
+            $email = $request->input('email');
+            $codeHash = is_string($email) ? User::where('email', $email)->value('validate_email_token') : null;
             $codeFingerprint = $codeHash !== null ? substr(hash('sha256', $codeHash), 0, 16) : 'none';
 
             return Limit::perMinutes(30, 5)
-                ->by("email:{$email}|code:{$codeFingerprint}")
+                ->by(self::accountKey($request) . "|code:{$codeFingerprint}")
                 ->response(fn () => response()->json([
                     'message' => 'Trop de tentatives. Demandez un nouveau code de confirmation.',
                 ], 429));
