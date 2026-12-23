@@ -8,6 +8,7 @@ use App\Models\Domaine;
 use App\Models\Organisation;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Models\Sapeur;
 use App\Models\User;
 use App\Models\UserRole;
 use App\Models\TwoFactorMethod;
@@ -703,6 +704,10 @@ class ApiTokenTest extends TestCase
         $user = $this->twoFactorProtectedUser(['admin' => true]);
         UserRole::create(['user_id' => $user->id, 'role_id' => $roleA->id]);
         UserRole::create(['user_id' => $user->id, 'role_id' => $roleB->id]);
+        Sapeur::insert([
+            ['sapeur_id' => 42, 'organisation_id' => $orgA->id, 'user_id' => $user->id],
+            ['sapeur_id' => 43, 'organisation_id' => $orgB->id, 'user_id' => $user->id],
+        ]);
         $sessionToken = TokenTools::createAccessToken($user, [], [], [], true);
 
         $createResponse = $this->withHeaders(['Authorization' => "Bearer $sessionToken"])
@@ -724,5 +729,6 @@ class ApiTokenTest extends TestCase
 
         $this->assertArrayHasKey($orgA->org_key, $permissions);
         $this->assertArrayNotHasKey($orgB->org_key, $permissions);
+        $this->assertSame([$orgA->org_key => 42], (array) $claims->data->sapeurs);
     }
 }

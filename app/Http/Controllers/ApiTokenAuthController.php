@@ -160,7 +160,8 @@ class ApiTokenAuthController extends Controller
 
         // Get mobiles and sapeurs (from user's current state)
         $mobiles = User::getMobile($apiToken->user_id);
-        $sapeurs = User::getSapeurs($apiToken->user_id);
+        // Le lien sapeur suit la même portée que les permissions : jamais un SIS hors du jeton
+        $sapeurs = array_intersect_key(User::getSapeurs($apiToken->user_id), $validPermissions);
 
         // Generate JWT with token's valid permission subset.
         // Admin flag is forced to false: API tokens are always scoped credentials,
