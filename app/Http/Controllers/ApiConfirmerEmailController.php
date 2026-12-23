@@ -69,9 +69,25 @@ class ApiConfirmerEmailController extends Controller
         // Ajout des liaisons avec sapeur
         $result = (new EmailIdentityMatcher())->matchAcrossAllDomaines($user->email);
 
-        if ($result['matches']->isNotEmpty()) {
+        // Un sapeur déjà lié à un autre compte le reste : sinon, changer son email dans
+        // l'API suffirait pour accéder à ses données depuis un nouveau compte.
+        [$conflicts, $matches] = $result['matches']->partition(
+            fn($sapeurId, $organisationId) => Sapeur::where('sapeur_id', $sapeurId)
+                ->where('organisation_id', $organisationId)
+                ->whereNull('deactivated_at')
+                ->exists()
+        );
+
+        foreach ($conflicts as $organisationId => $sapeurId) {
+            report(new RuntimeException(
+                "Confirmation d'email - sapeur déjà lié à un autre compte : user_id={$user->id}, "
+                . "organisation_id={$organisationId}, sapeur_id={$sapeurId}. Vérification manuelle nécessaire."
+            ));
+        }
+
+        if ($matches->isNotEmpty()) {
             Sapeur::insert(
-                $result['matches']->map(fn($sapeurId, $organisationId) => [
+                $matches->map(fn($sapeurId, $organisationId) => [
                     'sapeur_id' => $sapeurId,
                     'organisation_id' => $organisationId,
                     'user_id' => $user->id,
