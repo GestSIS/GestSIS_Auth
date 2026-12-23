@@ -53,6 +53,13 @@ class BeforeSendCallback
             $event->setExtra(self::sanitizeData($extra));
         }
 
+        // Nettoyer les arguments capturés dans les piles d'appels
+        foreach ($event->getExceptions() as $exception) {
+            foreach ($exception->getStacktrace()?->getFrames() ?? [] as $frame) {
+                $frame->setVars(self::sanitizeData($frame->getVars()));
+            }
+        }
+
         return $event;
     }
 
