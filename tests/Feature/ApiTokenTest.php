@@ -729,6 +729,74 @@ class ApiTokenTest extends TestCase
 
         $this->assertArrayHasKey($orgA->org_key, $permissions);
         $this->assertArrayNotHasKey($orgB->org_key, $permissions);
-        $this->assertSame([$orgA->org_key => 42], (array) $claims->data->sapeurs);
+        $this->assertSame([], (array) $claims->data->sapeurs);
+    }
+
+    /**
+     * Compte non-admin lié à un sapeur dans deux SIS avec alertes mobiles.
+     *
+     * @return array{User, Organisation, Organisation}
+     */
+    private function sapeurInTwoOrganisations(): array
+    {
+        $user = $this->twoFactorProtectedUser();
+        $organisations = [];
+        foreach ([42, 43] as $sapeurId) {
+            $organisation = Organisation::factory()->create(['mobile' => true]);
+            $role = Role::create(['nom' => "R$sapeurId", 'organisation_id' => $organisation->id]);
+            UserRole::create(['user_id' => $user->id, 'role_id' => $role->id]);
+            Sapeur::insert(['sapeur_id' => $sapeurId, 'organisation_id' => $organisation->id, 'user_id' => $user->id]);
+            $organisations[] = $organisation;
+        }
+
+        return [$user, ...$organisations];
+    }
+
+    private function createToken(User $user, array $params): \Illuminate\Testing\TestResponse
+    {
+        $sessionToken = TokenTools::createAccessToken($user, [], [], []);
+
+        return $this->withHeaders(['Authorization' => "Bearer $sessionToken"])
+            ->postJson('/api/v1/api-tokens', [
+                'name' => 'Sapeur',
+                'password' => 'password',
+                'expires_in_days' => 30,
+                ...$params,
+            ]);
+    }
+
+    public function testSapeurDataAccessWithoutPermissionIsScopedToTheTokenOrganisations(): void
+    {
+        [$user, $orgA] = $this->sapeurInTwoOrganisations();
+
+        $response = $this->createToken($user, ['sapeur_data_access' => true, 'permission_ids' => [], 'organisation_ids' => [$orgA->id]]);
+        $response->assertCreated()->assertJsonPath('data.sapeur_data_access', true);
+
+        $authResponse = $this->postJson('/api/v1/token-auth', ['token' => $response->json('data.token')]);
+        $authResponse->assertOk();
+
+        $data = TokenTools::validateToken($authResponse->json('data.accessToken'))->data;
+        $this->assertSame([$orgA->org_key => 42], (array) $data->sapeurs);
+        $this->assertSame([$orgA->org_key], (array) $data->mobiles);
+        $this->assertSame([], (array) $data->permissions);
+    }
+
+    public function testATokenNeedsPermissionsOrSapeurDataAccess(): void
+    {
+        [$user, $orgA] = $this->sapeurInTwoOrganisations();
+
+        $this->createToken($user, ['permission_ids' => [], 'organisation_ids' => [$orgA->id]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('permission_ids');
+    }
+
+    public function testSapeurDataAccessRequiresASapeurInTheChosenOrganisations(): void
+    {
+        [$user] = $this->sapeurInTwoOrganisations();
+        $other = Organisation::factory()->create();
+
+        $this->createToken($user, ['sapeur_data_access' => true, 'permission_ids' => [], 'organisation_ids' => [$other->id]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('sapeur_data_access');
     }
 }

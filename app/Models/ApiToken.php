@@ -19,6 +19,7 @@ class ApiToken extends Model
         'name',
         'description',
         'token',
+        'sapeur_data_access',
         'expires_at',
         'last_used_at',
         'revoked_at',
@@ -76,6 +77,7 @@ class ApiToken extends Model
     protected function casts(): array
     {
         return [
+            'sapeur_data_access' => 'boolean',
             'expires_at' => 'datetime',
             'last_used_at' => 'datetime',
             'revoked_at' => 'datetime',

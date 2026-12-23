@@ -37,6 +37,7 @@ class ApiTokenController extends Controller
                     'id' => $token->id,
                     'name' => $token->name,
                     'description' => $token->description,
+                    'sapeur_data_access' => $token->sapeur_data_access,
                     'created_at' => $token->created_at,
                     'expires_at' => $token->expires_at,
                     'last_used_at' => $token->last_used_at,
@@ -71,11 +72,15 @@ class ApiTokenController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'expires_in_days' => ['required', 'integer', 'min:1', 'max:365'],
-            'permission_ids' => ['required', 'array', 'min:1'],
+            'sapeur_data_access' => ['boolean'],
+            // Un jeton peut ne donner accès qu'aux données du sapeur, sans aucune permission
+            'permission_ids' => ['present', 'array', 'required_unless:sapeur_data_access,true'],
             'permission_ids.*' => ['required', 'integer', 'exists:permissions,id'],
             'organisation_ids' => ['nullable', 'array'],
             'organisation_ids.*' => ['required', 'integer', 'exists:organisations,id'],
         ])->validate();
+        $permissionIds = $validated['permission_ids'];
+        $sapeurDataAccess = $request->boolean('sapeur_data_access');
 
         // Un jeton d'API (jusqu'à 365 jours) survit au logout et à la
         // révocation des sessions : sa création exige un compte protégé par
@@ -121,7 +126,7 @@ class ApiTokenController extends Controller
             $userPermissions = User::getPermissions($user->id);
 
             // Get requested permissions
-            $requestedPermissions = Permission::whereIn('id', $validated['permission_ids'])->get();
+            $requestedPermissions = Permission::whereIn('id', $permissionIds)->get();
             $requestedPermissionKeys = $requestedPermissions->pluck('api_key')->toArray();
 
             // Get requested organisations
@@ -130,11 +135,11 @@ class ApiTokenController extends Controller
             // Verify that user has ALL requested permissions in EACH requested organisation
             foreach ($requestedSis as $sis) {
                 // Check if user has access to this organisation
-                if (!isset($userPermissions[$sis->org_key])) {
+                if ($permissionIds !== [] && !isset($userPermissions[$sis->org_key])) {
                     return response()->json(['message' => "Vous n'avez aucune permission pour le SIS : {$sis->nom}"], 403);
                 }
 
-                $userSisPermissions = $userPermissions[$sis->org_key];
+                $userSisPermissions = $userPermissions[$sis->org_key] ?? [];
 
                 // Check if user has all requested permissions in this organisation
                 $missingPermissions = array_diff($requestedPermissionKeys, $userSisPermissions);
@@ -150,8 +155,22 @@ class ApiTokenController extends Controller
             }
         }
 
+        // Lien sapeur exigé dans au moins un des SIS du jeton, sinon l'option ne donnerait accès à rien
+        if ($sapeurDataAccess) {
+            $sapeurs = User::getSapeurs($user->id);
+            if (!empty($validated['organisation_ids'])) {
+                $orgKeys = Organisation::whereIn('id', $validated['organisation_ids'])->pluck('org_key')->flip()->all();
+                $sapeurs = array_intersect_key($sapeurs, $orgKeys);
+            }
+            if ($sapeurs === []) {
+                $message = "Votre compte n'est lié à aucun sapeur dans les SIS choisis";
+
+                return response()->json(['message' => $message, 'errors' => ['sapeur_data_access' => [$message]]], 422);
+            }
+        }
+
         // Get requested permissions for response
-        $requestedPermissions = Permission::whereIn('id', $validated['permission_ids'])->get();
+        $requestedPermissions = Permission::whereIn('id', $permissionIds)->get();
 
         // Generate API token
         $tokenData = TokenTools::createApiToken($validated['expires_in_days']);
@@ -162,11 +181,12 @@ class ApiTokenController extends Controller
         $apiToken->name = $validated['name'];
         $apiToken->description = $validated['description'] ?? null;
         $apiToken->token = TokenTools::hashToken($tokenData->token); // Hash before storing
+        $apiToken->sapeur_data_access = $sapeurDataAccess;
         $apiToken->expires_at = $tokenData->expire;
         $apiToken->save();
 
         // Attach permissions to token
-        $apiToken->permissions()->attach($validated['permission_ids']);
+        $apiToken->permissions()->attach($permissionIds);
 
         // Attach organisation restrictions if provided
         if (!empty($validated['organisation_ids'])) {
@@ -178,7 +198,8 @@ class ApiTokenController extends Controller
             'user_id' => $user->id,
             'created_by_admin' => $user->admin,
             'name' => $apiToken->name,
-            'permissions_count' => count($validated['permission_ids']),
+            'permissions_count' => count($permissionIds),
+            'sapeur_data_access' => $sapeurDataAccess,
             'organisation_restriction' => !empty($validated['organisation_ids']),
             'organisation_count' => count($validated['organisation_ids'] ?? []),
         ]);
@@ -189,6 +210,7 @@ class ApiTokenController extends Controller
                 'id' => $apiToken->id,
                 'name' => $apiToken->name,
                 'description' => $apiToken->description,
+                'sapeur_data_access' => $apiToken->sapeur_data_access,
                 'token' => $tokenData->token, // Send plain token to client ONCE
                 'created_at' => $apiToken->created_at,
                 'expires_at' => $apiToken->expires_at,

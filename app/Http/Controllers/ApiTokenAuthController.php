@@ -119,14 +119,7 @@ class ApiTokenAuthController extends Controller
             // Verify that user has ALL token permissions in EACH allowed SIS
             $missingPermissions = [];
             foreach ($sisToCheck as $sisKey) {
-                if (!isset($userPermissions[$sisKey])) {
-                    // User lost access to this SIS entirely
-                    $missingPermissions[$sisKey] = $tokenPermissionKeys;
-                    continue;
-                }
-
-                $userSisPermissions = $userPermissions[$sisKey];
-                $missing = array_diff($tokenPermissionKeys, $userSisPermissions);
+                $missing = array_diff($tokenPermissionKeys, $userPermissions[$sisKey] ?? []);
 
                 if (!empty($missing)) {
                     $missingPermissions[$sisKey] = $missing;
@@ -160,8 +153,15 @@ class ApiTokenAuthController extends Controller
 
         // Get mobiles and sapeurs (from user's current state)
         $mobiles = User::getMobile($apiToken->user_id);
-        // Le lien sapeur suit la même portée que les permissions : jamais un SIS hors du jeton
-        $sapeurs = array_intersect_key(User::getSapeurs($apiToken->user_id), $validPermissions);
+        // Sans l'option choisie à la création, le jeton ignore à quel sapeur le compte est lié
+        $sapeurs = $apiToken->sapeur_data_access ? User::getSapeurs($apiToken->user_id) : [];
+
+        // Même portée que les permissions : jamais un SIS hors du jeton
+        if ($allowedOrganisations->isNotEmpty()) {
+            $allowedKeys = $allowedOrganisations->pluck('org_key')->all();
+            $mobiles = array_values(array_intersect($mobiles, $allowedKeys));
+            $sapeurs = array_intersect_key($sapeurs, array_flip($allowedKeys));
+        }
 
         // Generate JWT with token's valid permission subset.
         // Admin flag is forced to false: API tokens are always scoped credentials,
