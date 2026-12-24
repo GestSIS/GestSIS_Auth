@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
 
 return new class extends Migration {
     /**
@@ -11,10 +10,6 @@ return new class extends Migration {
      */
     public function up(): void
     {
-        // Invalidate all existing tokens (they are plain text, need to be re-created as hashed)
-        DB::table('refresh_tokens')->truncate();
-        DB::table('password_reset_tokens')->truncate();
-
         // Improve refresh_tokens table
         Schema::table('refresh_tokens', function (Blueprint $table) {
             // Change token to fixed length for SHA-256 (64 hex characters)
