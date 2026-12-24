@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Auth\TokenTools;
-use App\Models\LegacyRefreshToken;
 use App\Models\User;
 use Tests\TestCase;
 
@@ -50,19 +48,5 @@ class ApiLogoutControllerTest extends TestCase
 
         $this->assertDatabaseMissing('auth_sessions', ['id' => $session->id]);
         $this->postJson('/api/v1/refresh-token', ['token' => $successor])->assertStatus(401);
-    }
-
-    public function testLogoutAlsoAcceptsALegacyRefreshToken(): void
-    {
-        $user = User::factory()->create();
-        $legacy = LegacyRefreshToken::create([
-            'token' => TokenTools::hashToken('ancien-jeton'),
-            'expire' => now()->addDays(10),
-            'user_id' => $user->id,
-        ]);
-
-        $this->postJson('/api/v1/logout', ['token' => 'ancien-jeton'])->assertNoContent();
-
-        $this->assertDatabaseMissing('refresh_tokens', ['id' => $legacy->id]);
     }
 }

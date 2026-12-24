@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\LegacyRefreshToken;
 use App\Models\PasswordResetToken;
 use Illuminate\Http\Request;
 use App\Models\User;
@@ -85,7 +84,6 @@ class AdminUserController extends Controller
     public function destroy(Request $request, int $userId): JsonResponse
     {
         // Les sessions (auth_sessions) suivent la suppression du compte (cascade).
-        LegacyRefreshToken::where('user_id', '=', $userId)->delete();
         UserRole::where('user_id', '=', $userId)->delete();
         Sapeur::where('user_id', '=', $userId)->delete();
         PasswordResetToken::where('user_id', '=', $userId)->delete();

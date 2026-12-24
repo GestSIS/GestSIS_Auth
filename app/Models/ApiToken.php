@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -107,22 +106,6 @@ class ApiToken extends Model
     public function allowedOrganisations(): BelongsToMany
     {
         return $this->belongsToMany(Organisation::class, 'api_token_org', 'api_token_id', 'organisation_id');
-    }
-
-    /**
-     * Scope to only include active (non-expired) tokens.
-     */
-    public function scopeActive($query)
-    {
-        return $query->where('expires_at', '>', Carbon::now());
-    }
-
-    /**
-     * Scope to filter tokens by user.
-     */
-    public function scopeForUser($query, int $userId)
-    {
-        return $query->where('user_id', $userId);
     }
 
     /**

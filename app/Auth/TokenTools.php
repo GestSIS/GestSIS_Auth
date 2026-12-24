@@ -65,15 +65,6 @@ class TokenTools
     }
 
     /**
-     * Compare a plain token with a hashed token in constant time.
-     * Prevents timing attacks by using hash_equals().
-     */
-    public static function verifyToken(string $plainToken, string $hashedToken): bool
-    {
-        return hash_equals($hashedToken, self::hashToken($plainToken));
-    }
-
-    /**
      * @param string|null $sessionId id de la session (AuthSession, claim
      *        `sid`) : identifie la session courante (liste des sessions,
      *        conservation de la session lors d'une révocation globale).

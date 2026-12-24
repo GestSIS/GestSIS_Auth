@@ -122,9 +122,4 @@ class AuthSession extends Model
 
         return $idle->lt($deadline) ? $idle : $deadline;
     }
-
-    public function hasExpired(): bool
-    {
-        return $this->idle_expires_at->isPast() || $this->deadline()->isPast();
-    }
 }

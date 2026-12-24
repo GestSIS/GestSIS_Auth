@@ -73,14 +73,6 @@ class RefreshTokenCodec
         return ['sid' => $content['sid'], 'gen' => $content['gen'], 'exp' => $content['exp']];
     }
 
-    /**
-     * Ancien format (avant les sessions signées) : jeton aléatoire sans point.
-     */
-    public static function isLegacyToken(string $token): bool
-    {
-        return !str_contains($token, '.');
-    }
-
     private function sign(string $payload, string $key): string
     {
         return hash_hmac('sha256', self::CONTEXT . $payload, $key, true);

@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Auth\TokenTools;
 use App\Auth\RefreshTokenCodec;
 use App\Models\AuthSession;
-use App\Models\LegacyRefreshToken;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -29,11 +27,9 @@ class ApiLogoutController extends Controller
         Validator::make($request->all(), [
             'token' => ['required', 'string'],
         ])->validate();
-        $token = $request->input('token');
 
-        if (RefreshTokenCodec::isLegacyToken($token)) {
-            LegacyRefreshToken::where('token', TokenTools::hashToken($token))->delete();
-        } elseif (($claims = $codec->decode($token)) !== null) {
+        $claims = $codec->decode($request->input('token'));
+        if ($claims !== null) {
             AuthSession::whereKey($claims['sid'])->delete();
         }
 

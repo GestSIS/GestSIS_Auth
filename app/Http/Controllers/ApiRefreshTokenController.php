@@ -7,7 +7,6 @@ use App\Auth\LoginResponder;
 use App\Auth\RefreshTokenCodec;
 use App\Auth\TokenTools;
 use App\Models\AuthSession;
-use App\Models\LegacyRefreshToken;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,10 +37,6 @@ class ApiRefreshTokenController extends Controller
     {
         Validator::make($request->all(), ['token' => ['required', 'string']])->validate();
         $presentedToken = $request->input('token');
-
-        if (RefreshTokenCodec::isLegacyToken($presentedToken)) {
-            return $this->refreshLegacy($presentedToken, $request);
-        }
 
         // Signature invalide (jeton fabriqué ou modifié) : simple refus, sans
         // rien révoquer — personne ne peut forcer la déconnexion d'autrui.
@@ -124,43 +119,6 @@ class ApiRefreshTokenController extends Controller
         return $this->issue($session, $this->sessions->rotate($session, $request), $presentedToken);
     }
 
-    /**
-     * Jeton d'avant les sessions signées : échangé une fois contre une session,
-     * sans déconnexion. À supprimer avec LegacyRefreshToken.
-     */
-    private function refreshLegacy(string $presentedToken, Request $request): JsonResponse
-    {
-        $hashedToken = TokenTools::hashToken($presentedToken);
-
-        return Cache::lock("legacy-refresh:{$hashedToken}", 10)->block(5, function () use ($hashedToken, $presentedToken, $request) {
-            $cached = Cache::get(self::graceCacheKey($presentedToken));
-            if ($cached !== null) {
-                return $this->respond($cached);
-            }
-
-            $legacy = LegacyRefreshToken::with('user')->where('token', $hashedToken)->first();
-            if ($legacy === null || $legacy->user === null || $legacy->user->disabled_at !== null || $legacy->expire->isPast()) {
-                $legacy?->delete();
-
-                return $this->unauthorized($request);
-            }
-
-            $user = $legacy->user;
-            if (LoginResponder::mustSetUpTwoFactor($user)) {
-                $user->revokeAllSessions();
-
-                return response()->json(['message' => 'Double authentification requise, veuillez vous reconnecter'], 401);
-            }
-
-            // L'ancien format ne gardait pas la date de login : la création du
-            // jeton (son dernier renouvellement) est la meilleure approximation.
-            $legacy->delete();
-            ['session' => $session, 'refreshToken' => $refreshToken] = $this->sessions->start($user, $request, true, $legacy->created_at ?? now());
-
-            return $this->issue($session, $refreshToken, $presentedToken);
-        });
-    }
-
     private function issue(AuthSession $session, string $refreshToken, string $presentedToken): JsonResponse
     {
         /** @var User $user */
@@ -199,19 +157,7 @@ class ApiRefreshTokenController extends Controller
      */
     private function respond(array $data): JsonResponse
     {
-        return response()->json(
-            [
-                "data" => $data,
-                // TODO(rétro-compat temporaire) : le "message" et les champs plats
-                // (accessToken/refreshToken/user) dupliquent `data` pour les anciens builds de
-                // GestSIS_Mobile qui lisent la réponse à plat (ancien format, avant le passage au
-                // wrapper `data`) plutôt que sous `data`. À retirer une fois confirmé qu'aucun build
-                // Mobile antérieur au passage au format enveloppé (2026-09) n'est plus en usage sur
-                // le terrain.
-                "message" => "Successful login",
-                ...$data,
-            ]
-        );
+        return response()->json(["data" => $data]);
     }
 
     private static function graceCacheKey(string $presentedToken): string

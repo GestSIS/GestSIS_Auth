@@ -36,11 +36,6 @@ class TwoFactorPolicy extends Model
         return $this->belongsTo(Domaine::class);
     }
 
-    public function updatedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'updated_by');
-    }
-
     /**
      * Politique 2FA d'un domaine (une ligne par domaine depuis la migration
      * 2026_10_16_000008). Défaut : `sis`, pour les appelants non encore

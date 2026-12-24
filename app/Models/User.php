@@ -167,16 +167,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Refresh tokens d'avant les sessions signées (transition, voir LegacyRefreshToken).
-     *
-     * @return HasMany<LegacyRefreshToken,$this>
-     */
-    public function legacyRefreshTokens(): HasMany
-    {
-        return $this->hasMany(LegacyRefreshToken::class);
-    }
-
-    /**
      * Déconnecte tous les appareils du compte, sauf éventuellement la session
      * courante. Les access tokens déjà émis expirent d'eux-mêmes (60 min au plus).
      *
@@ -184,8 +174,6 @@ class User extends Authenticatable
      */
     public function revokeAllSessions(?string $exceptSessionId = null): int
     {
-        $this->legacyRefreshTokens()->delete();
-
         return $this->authSessions()
             ->when($exceptSessionId !== null, fn ($query) => $query->whereKeyNot($exceptSessionId))
             ->delete();
@@ -289,10 +277,5 @@ class User extends Authenticatable
     public function sapeur(): HasMany
     {
         return $this->hasMany(Sapeur::class);
-    }
-
-    public function PasswordResetTokens(): HasMany
-    {
-        return $this->hasMany(PasswordResetToken::class, 'user_id');
     }
 }

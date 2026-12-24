@@ -3,9 +3,6 @@
 namespace Tests\Feature;
 
 use App\Auth\RefreshTokenCodec;
-use App\Auth\TokenTools;
-use App\Models\AuthSession;
-use App\Models\LegacyRefreshToken;
 use App\Models\TwoFactorPolicy;
 use App\Models\TwoFactorMethod;
 use App\Models\User;
@@ -147,44 +144,6 @@ class ApiRefreshTokenControllerTest extends TestCase
 
         $this->assertFalse($session->fresh()->remember);
         $this->assertTrue($session->fresh()->idle_expires_at->lessThan(now()->addDays(2)));
-    }
-
-    /**
-     * Reprise d'une session ouverte avant cette version (ancien jeton
-     * aléatoire, stocké haché) : échangé une fois contre une session signée,
-     * sans déconnexion.
-     */
-    public function testALegacyTokenIsExchangedOnceForASignedSession(): void
-    {
-        $user = User::factory()->create();
-        LegacyRefreshToken::create([
-            'token' => TokenTools::hashToken('ancien-jeton-aleatoire'),
-            'expire' => now()->addDays(20),
-            'user_id' => $user->id,
-        ]);
-
-        $response = $this->postJson('/api/v1/refresh-token', ['token' => 'ancien-jeton-aleatoire']);
-
-        $response->assertOk();
-        $this->assertSame(1, $user->authSessions()->count());
-        $this->assertSame(0, $user->legacyRefreshTokens()->count());
-        $this->assertNotNull(app(RefreshTokenCodec::class)->decode($response->json('data.refreshToken')));
-
-        $this->travel(11)->seconds();
-        $this->postJson('/api/v1/refresh-token', ['token' => 'ancien-jeton-aleatoire'])->assertStatus(401);
-    }
-
-    public function testAnExpiredLegacyTokenIsRejected(): void
-    {
-        $user = User::factory()->create();
-        LegacyRefreshToken::create([
-            'token' => TokenTools::hashToken('ancien-jeton-expire'),
-            'expire' => now()->subDay(),
-            'user_id' => $user->id,
-        ]);
-
-        $this->postJson('/api/v1/refresh-token', ['token' => 'ancien-jeton-expire'])->assertStatus(401);
-        $this->assertSame(0, AuthSession::where('user_id', $user->id)->count());
     }
 
     /**

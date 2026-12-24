@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Models\AuthSession;
-use App\Models\LegacyRefreshToken;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -23,8 +22,6 @@ class PruneSessions extends Command
                     [AuthSession::DEFAULT_MAX_DAYS, now()],
                 ))
                 ->delete();
-
-            $deletedLegacy = LegacyRefreshToken::where('expire', '<', now())->delete();
         } catch (Throwable $e) {
             report($e);
             $this->error("Erreur inattendue : {$e->getMessage()}");
@@ -32,7 +29,6 @@ class PruneSessions extends Command
         }
 
         $this->info("Sessions terminées supprimées : {$deleted}");
-        $this->info("Anciens refresh tokens expirés supprimés : {$deletedLegacy}");
 
         return self::SUCCESS;
     }

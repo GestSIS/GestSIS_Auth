@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Auth\TokenTools;
 use App\Auth\RefreshTokenCodec;
-use App\Models\LegacyRefreshToken;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -108,7 +107,6 @@ class SessionLifetimeTest extends TestCase
         [, $idleExpired] = $this->issueSession($user, ['idle_expires_at' => now()->subMinute()]);
         [, $tooOld] = $this->issueSession($user, ['started_at' => now()->subDays(31)]);
         [, $tabletSession] = $this->issueSession($tablet, ['started_at' => now()->subDays(40)]);
-        $expiredLegacy = LegacyRefreshToken::create(['token' => 'hash', 'expire' => now()->subDay(), 'user_id' => $user->id]);
 
         $this->artisan('sessions:prune')->assertSuccessful();
 
@@ -116,7 +114,6 @@ class SessionLifetimeTest extends TestCase
         $this->assertDatabaseMissing('auth_sessions', ['id' => $idleExpired->id]);
         $this->assertDatabaseMissing('auth_sessions', ['id' => $tooOld->id]);
         $this->assertDatabaseHas('auth_sessions', ['id' => $tabletSession->id]);
-        $this->assertDatabaseMissing('refresh_tokens', ['id' => $expiredLegacy->id]);
     }
 
     public function testAnAdminCanSetTheSessionLifetimeToNinetyDaysAndBackToTheDefault(): void

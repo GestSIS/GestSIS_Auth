@@ -31,7 +31,6 @@ class ApiMotDePasseController extends Controller
     }
 
     public const RESET_MDP_CONFIRMATION_RESPONSE = 'Un email a été envoyé si cette adresse email existe.';
-    public const RESET_TOKEN_VALIDITE_HEURE = 1;
 
     /**
      * Handle a registration request for the application.
