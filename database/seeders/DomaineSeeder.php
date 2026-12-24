@@ -23,16 +23,16 @@ class DomaineSeeder extends Seeder
         Domaine::updateOrCreate(['code' => 'sis'], [
             'nom' => 'GestSIS',
             'self_registration_enabled' => true,
-            'active_identities_url' => env('APP_GESTSIS_API_URL', '') . '/api/v2/identites-actives',
-            'email_validate_url' => env('APP_GESTSIS_API_URL', '') . '/api/v2/email-validate',
-            'app_url' => env('APP_GESTSIS_APP_URL', ''),
-            'mail_from' => env('MAIL_FROM_SIS', 'support@gestsis.ch'),
+            'active_identities_url' => config('domaines.sis.api_url') . '/api/v2/identites-actives',
+            'email_validate_url' => config('domaines.sis.api_url') . '/api/v2/email-validate',
+            'app_url' => config('domaines.sis.app_url'),
+            'mail_from' => config('domaines.sis.mail_from'),
             'mail_name' => 'GestSIS',
             'test_account_domain_suffix' => '@gestsis.ch',
         ]);
         Domaine::updateOrCreate(['code' => 'eca'], [
             'nom' => 'GestECA',
-            'mail_from' => env('MAIL_FROM_ECA', 'support@gesteca.ch'),
+            'mail_from' => config('domaines.eca.mail_from'),
             'mail_name' => 'GestECA',
         ]);
     }

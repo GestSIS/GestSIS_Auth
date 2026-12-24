@@ -17,17 +17,6 @@ return new class extends Migration
             $table->string('mail_name')->nullable();
             $table->string('test_account_domain_suffix')->nullable();
         });
-
-        DB::table('domaines')->where('code', 'sis')->update([
-            'mail_from' => env('MAIL_FROM_SIS', 'support@gestsis.ch'),
-            'mail_name' => 'GestSIS',
-            'test_account_domain_suffix' => '@gestsis.ch',
-        ]);
-
-        DB::table('domaines')->where('code', 'eca')->update([
-            'mail_from' => env('MAIL_FROM_ECA', 'support@gesteca.ch'),
-            'mail_name' => 'GestECA',
-        ]);
     }
 
     /**
