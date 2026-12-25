@@ -26,16 +26,19 @@ php artisan db:seed
 
 ### Génération des clés
 
-Créer 2 fichiers dans le dossier `storage\keys`:
+Les JWT sont signés en RS256 avec une paire de clés RSA placée dans `storage/keys` :
 
--   auth-private.key
--   auth-public.key
+-   `auth-private.key` : signe les jetons, reste uniquement sur ce serveur
+-   `auth-public.key` : vérifie les jetons, à copier aussi dans GestSIS_API et GestSIS_Alarm
 
-Ces fichiers sont vos clés publique et privée RSA 256 pour jwt.
+Générer la paire sur sa propre machine ou sur le serveur, **jamais sur un site web** : la clé privée permet de créer un jeton valide pour n'importe quel compte.
 
-Celles-ci peuvent être facilement générées sur le site suivant.
-
--   [http://travistidwell.com/jsencrypt/demo/](http://travistidwell.com/jsencrypt/demo/)
+```bash
+cd storage/keys
+openssl genrsa -out auth-private.key 4096
+openssl rsa -in auth-private.key -pubout -out auth-public.key
+chmod 600 auth-private.key
+```
 
 ### Clé de signature des refresh tokens
 
@@ -50,6 +53,44 @@ REFRESH_TOKEN_HMAC_KEYS=k1:base64:<clé générée>
 **Rotation planifiée** : ajouter la nouvelle clé en tête de liste en gardant l'ancienne (`REFRESH_TOKEN_HMAC_KEYS=k2:base64:...,k1:base64:...`). La nouvelle signe, les deux sont acceptées ; chaque refresh fait passer la session sur la nouvelle clé. Retirer l'ancienne après 90 jours (durée maximale d'une session).
 
 **En cas de fuite** : remplacer la clé sans garder l'ancienne. Tous les refresh tokens deviennent invalides et tous les utilisateurs doivent se reconnecter (les access tokens déjà émis restent valables 60 minutes au plus).
+
+### Remplacement des autres clés
+
+À faire en cas de fuite, ou au moindre doute. Après toute modification d'un `.env` en production, relancer `php artisan optimize` : la configuration est en cache.
+
+**Clés RSA des JWT**
+
+1. Générer la nouvelle paire dans un dossier temporaire avec les commandes ci-dessus.
+2. Remplacer les fichiers à la suite, sans attendre entre les serveurs : les deux clés dans `storage/keys` de GestSIS_Auth, puis `auth-public.key` dans `storage/keys` de GestSIS_API et de GestSIS_Alarm.
+3. Redémarrer GestSIS_Alarm, qui ne lit la clé qu'au démarrage (`touch tmp/restart.txt`). Auth et l'API la relisent à chaque requête.
+4. Supprimer le dossier temporaire et les anciennes clés.
+
+Une seule clé est acceptée à la fois : tous les jetons déjà émis sont refusés immédiatement. Dans l'application web, les sessions ouvertes obtiennent un nouveau jeton grâce à leur refresh token, sans reconnexion. Il faut en revanche :
+
+-   se reconnecter dans l'application mobile si son jeton a moins de 60 minutes (elle ne rafraîchit que les jetons expirés) ;
+-   recommencer une connexion restée à l'étape 2FA et les usurpations de compte en cours ;
+-   régénérer les jetons d'intégration longue durée (`php artisan token:generate-long-term`). Les jetons d'API créés dans l'interface restent valables : ils s'échangent contre un nouveau JWT.
+
+En cas de fuite avérée, vérifier aussi les comptes administrateurs, les rôles et les jetons d'API : ils ont pu être modifiés avec un faux jeton.
+
+**`APP_KEY`** (une par application)
+
+Elle chiffre des données en base : les secrets TOTP dans Auth, les accès ASPSMS et RTA dans l'API. **Ne jamais la remplacer sans conserver l'ancienne**, sinon ces données deviennent illisibles.
+
+1. Déplacer la valeur actuelle dans `APP_PREVIOUS_KEYS`.
+2. Mettre la nouvelle dans `APP_KEY` (`php artisan key:generate --show` l'affiche sans rien modifier).
+
+Les données existantes restent chiffrées avec l'ancienne clé jusqu'à leur prochain enregistrement : ne la retirer de `APP_PREVIOUS_KEYS` qu'une fois toutes réenregistrées. En cas de fuite, changer aussi les accès ASPSMS et RTA eux-mêmes.
+
+**Clé SSH de déploiement**
+
+1. Générer une nouvelle paire (`ssh-keygen -t ed25519`) et ajouter la clé publique dans `~/.ssh/authorized_keys` sur le serveur.
+2. Mettre à jour le secret GitHub `STAGING_SSH_KEY` de chaque dépôt déployé, puis vérifier un déploiement.
+3. Retirer l'ancienne clé de `authorized_keys`. En cas de fuite, commencer par cette étape.
+
+**Mots de passe MySQL**
+
+Utiliser un mot de passe différent par application. Le changer chez l'hébergeur, puis aussitôt dans le `.env` de l'application concernée. GestSIS_API utilise un seul `DB_PASSWORD` pour toutes les bases des SIS : les changer ensemble.
 
 ### Démarrage du serveur de développement
 
